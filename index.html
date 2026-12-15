@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Tarjetas cronometrador</title>
+  <style>
+    :root {
+      --green: #2fa36b;
+      --yellow: #f4c542;
+      --red: #d9534f;
+      --idle: #111111;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--idle);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      transition: background-color 0.25s ease;
+      cursor: pointer;
+    }
+
+    body.green  { background: var(--green); }
+    body.yellow { background: var(--yellow); }
+    body.red    { background: var(--red); }
+    body.hide-cursor { cursor: none; }
+
+    .hint {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .hint div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: clamp(14px, 3vw, 28px);
+      border-right: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+
+    .hint div:last-child { border-right: none; }
+
+    body:not(.idle) .hint { opacity: 0; }
+  </style>
+</head>
+<body class="idle">
+  <div class="hint" aria-hidden="true">
+    <div>Verde</div>
+    <div>Amarillo</div>
+    <div>Rojo</div>
+  </div>
+
+  <script>
+    const COLORS = ["green", "yellow", "red"];
+    const body = document.body;
+
+    function show(color) {
+      body.classList.remove("idle", ...COLORS);
+      body.classList.add(color);
+    }
+
+    function enterFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      const request = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (request) {
+        try {
+          const result = request.call(el);
+          if (result && result.catch) result.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    body.addEventListener("pointerup", (event) => {
+      enterFullscreen();
+      const column = Math.min(2, Math.floor((event.clientX / window.innerWidth) * 3));
+      show(COLORS[column]);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const keyMap = { "1": "green", "2": "yellow", "3": "red", "g": "green", "y": "yellow", "a": "yellow", "r": "red" };
+      const color = keyMap[event.key.toLowerCase()];
+      if (color) show(color);
+      if (event.key === "f") enterFullscreen();
+    });
+
+    let cursorTimer;
+    document.addEventListener("pointermove", () => {
+      body.classList.remove("hide-cursor");
+      clearTimeout(cursorTimer);
+      cursorTimer = setTimeout(() => body.classList.add("hide-cursor"), 1500);
+    });
+  </script>
+</body>
+</html>
